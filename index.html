@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Administrativa</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:wght@700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- ═══ LOGIN ═══ -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="login-logo-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M17 11H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2zm-5 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM12 3a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z" />
+                    </svg>
+                </div>
+                <span class="login-logo-text">WorkSpace Administración</span>
+            </div>
+            <h1 class="login-title">Bienvenido</h1>
+            <p class="login-sub">Ingresa tus credenciales para continuar</p>
+            <div class="field">
+                <label>Correo electrónico</label>
+                <input type="email" id="loginEmail" placeholder="usuario@empresa.cl" autocomplete="email">
+            </div>
+            <div class="field">
+                <label>Contraseña</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button type="button" class="btn-login" onclick="ejecutarLogin()">Iniciar Sesión</button>
+            <div id="login-error"></div>
+        </div>
+    </div>
+
+    <!-- ═══ APP ═══ -->
+    <div id="app-screen">
+        <!-- HEADER -->
+        <header>
+            <div class="header-top">
+                <div class="header-logo">
+                    <div class="header-logo-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M17 11H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2zm-5 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM12 3a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z" />
+                        </svg>
+                    </div>
+                    <span class="header-logo-text">WorkSpace Administración</span>
+                </div>
+                <div class="header-right">
+                    <div class="user-chip">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <span id="userEmail"></span>
+                    </div>
+                    <button type="button" class="btn-logout" onclick="cerrarSesion()">Salir</button>
+                    <button type="button" class="hamburger" onclick="toggleNav()" aria-label="Menú">
+                        <svg id="hamburger-icon" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <nav id="main-nav">
+                <div class="nav-inner">
+                    <button type="button" class="nav-btn active" onclick="showSection('dashboard')">Inicio</button>
+                    <button type="button" class="nav-btn" onclick="showSection('colaboradores')">Colaboradores</button>
+                    <button type="button" class="nav-btn" onclick="showSection('vacaciones')">Vacaciones</button>
+                    <button type="button" class="nav-btn" onclick="showSection('remuneraciones')">Horas Extras</button>
+                    <button type="button" class="nav-btn" onclick="showSection('liquidaciones')">Liquidaciones</button>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- DASHBOARD -->
+            <div id="dashboard-section" class="section active">
+
+                <!-- WIDGETS RELOJ Y CLIMA -->
+                <div class="dashboard-top-widgets">
+                    <div class="widget-datetime">
+                        <div id="current-time" class="time-display">--:--:--</div>
+                        <div id="current-date" class="date-display">Cargando fecha...</div>
+                    </div>
+                    <div class="widget-weather">
+                        <div id="weather-icon" class="weather-icon">⛅</div>
+                        <div class="weather-info">
+                            <div id="weather-temp" class="weather-temp">--°C</div>
+                            <div id="weather-desc" class="weather-desc">Cargando clima...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Panel Principal</h1>
+                        <p class="page-sub">Resumen del día y tareas pendientes</p>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi">
+                        <div class="kpi-value" id="kpi-colaboradores">—</div>
+                        <div class="kpi-label">Colaboradores</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-value" id="kpi-tareas">0</div>
+                        <div class="kpi-label">Tareas Pendientes</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-value" id="kpi-vacaciones">—</div>
+                        <div class="kpi-label">Con Vacaciones Disponibles</div>
+                    </div>
+                </div>
+                <div class="tasks-wrap">
+                    <div class="tasks-header">
+                        <h2>Lista de Tareas</h2>
+                    </div>
+                    <div class="task-add">
+                        <input type="text" id="task-input" placeholder="Agregar nueva tarea..."
+                            onkeydown="if(event.key==='Enter')addTask()">
+                        <button type="button" class="btn btn-primary" onclick="addTask()">Agregar</button>
+                    </div>
+                    <div id="task-list">
+                        <div class="task-empty" id="task-empty">No hay tareas pendientes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLABORADORES -->
+            <div id="colaboradores-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Colaboradores</h1>
+                        <p class="page-sub">Registro y gestión de personal</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="openColabModal()">Nuevo Colaborador</button>
+                </div>
+                <div class="card" style="padding:0">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>RUT</th>
+                                    <th>Cargo</th>
+                                    <th>Correo</th>
+                                    <th>Ingreso</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-colaboradores">
+                                <tr>
+                                    <td colspan="6" style="text-align:center;padding:40px;color:var(--slate-400)">
+                                        Cargando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VACACIONES -->
+            <div id="vacaciones-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Vacaciones</h1>
+                        <p class="page-sub">Control de días ganados, tomados y disponibles</p>
+                    </div>
+                </div>
+                <div class="card" style="padding:0">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Cargo</th>
+                                    <th>F. Ingreso</th>
+                                    <th>Días Ganados</th>
+                                    <th>Días Tomados</th>
+                                    <th>Disponibles</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-vacaciones">
+                                <tr>
+                                    <td colspan="7" style="text-align:center;padding:40px;color:var(--slate-400)">
+                                        Cargando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REMUNERACIONES (Horas Extras) -->
+            <div id="remuneraciones-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Horas Extras</h1>
+                        <p class="page-sub">Registro de turnos y horas adicionales realizadas</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="openHorasModal()">Registrar Horas</button>
+                </div>
+                <div class="card" style="padding:0">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Colaborador</th>
+                                    <th>Fecha del Turno</th>
+                                    <th>Horas Extras Realizadas</th>
+                                    <th>Registrado el</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-horas">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;padding:40px;color:var(--slate-400)">Sin
+                                        registros de horas extras</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIQUIDACIONES -->
+            <div id="liquidaciones-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Envío de Liquidaciones</h1>
+                        <p class="page-sub">Sube el PDF consolidado para procesar y enviar automáticamente.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="form-grid">
+                        <div class="form-field" style="grid-column: 1 / -1;">
+                            <label>Archivo PDF Consolidado</label>
+                            <input type="file" id="pdf-liquidaciones" accept=".pdf"
+                                style="padding: 16px; border: 2px dashed var(--slate-300); background: var(--slate-50); cursor: pointer;">
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top: 10px;">
+                        <!-- AQUÍ ESTÁ EL ATRIBUTO TYPE="BUTTON" APLICADO -->
+                        <button type="button" class="btn btn-primary" id="btn-procesar-pdf"
+                            onclick="iniciarProcesamientoPDF()">Procesar y Enviar Correos</button>
+                    </div>
+                    <!-- Consola de proceso -->
+                    <div id="log-consola" style="margin-top: 24px; display: none;">
+                        <div style="font-size: 13px; font-weight: 600; color: var(--slate-700); margin-bottom: 8px;">
+                            Estado del Proceso:</div>
+                        <div id="log-messages"
+                            style="background: var(--slate-900); color: var(--green-500); padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; min-height: 200px; max-height: 400px; overflow-y: auto; line-height: 1.6;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODALES -->
+    <div class="modal-overlay" id="colab-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="colab-modal-title">Nuevo Colaborador</h3><button type="button"
+                    class="modal-close" onclick="closeColabModal()">X</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="colab-id">
+                <div class="form-grid">
+                    <div class="form-field"><label>Nombre Completo *</label><input type="text" id="colab-nombre"></div>
+                    <div class="form-field"><label>RUT *</label><input type="text" id="colab-rut"
+                            placeholder="Ej: 12.345.678-9"></div>
+                    <div class="form-field"><label>Cargo *</label><input type="text" id="colab-cargo"></div>
+                    <div class="form-field"><label>Correo electrónico *</label><input type="email" id="colab-email"
+                            placeholder="Para enviar liquidación"></div>
+                    <div class="form-field"><label>Fecha de Ingreso *</label><input type="date" id="colab-fechaIngreso">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost"
+                    onclick="closeColabModal()">Cancelar</button><button type="button" class="btn btn-primary"
+                    id="colab-submit-btn" onclick="guardarColab()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="vac-modal">
+        <div class="modal" style="max-width:400px">
+            <div class="modal-header">
+                <h3 class="modal-title">Registrar Vacaciones</h3><button type="button" class="modal-close"
+                    onclick="closeVacModal()">X</button>
+            </div>
+            <div class="modal-body">
+                <p id="vac-modal-info" style="font-size:14px;color:var(--slate-600);margin-bottom:16px"></p>
+                <div class="form-field"><label>Días hábiles a tomar *</label><input type="number" id="vac-dias"
+                        min="0.5" step="0.5"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost"
+                    onclick="closeVacModal()">Cancelar</button><button type="button" class="btn btn-success"
+                    onclick="confirmarVacaciones()">Registrar</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="horas-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Registrar Horas Extras</h3><button type="button" class="modal-close"
+                    onclick="closeHorasModal()">X</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-field"><label>Colaborador *</label><select id="horas-colaborador">
+                            <option value="">Seleccionar...</option>
+                        </select></div>
+                    <div class="form-field"><label>Fecha del Turno *</label><input type="date" id="horas-fecha"></div>
+                    <div class="form-field" style="grid-column: 1 / -1;"><label>Cantidad de Horas Extras *</label><input
+                            type="number" id="horas-cantidad" min="1" placeholder="Ej. 2"></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost"
+                    onclick="closeHorasModal()">Cancelar</button><button type="button" class="btn btn-primary"
+                    onclick="guardarHorasExtras()">Guardar</button></div>
+        </div>
+    </div>
+
+    <!-- FIREBASE (Se mantienen porque son necesarias para la base de datos y autenticación) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
